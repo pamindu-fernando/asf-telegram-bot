@@ -1,0 +1,26 @@
+# Runs ONLY the bot, attached to an ASF stack that is already up.
+#
+# Use this when ASF lives in another compose project (for example the
+# `justarchi/archisteamfarm` quickstart stack called "asf", whose network is
+# `asf_default`). Nothing here starts, stops or reconfigures ASF.
+#
+#   cp .env.example .env && $EDITOR .env     # ASF_IPC_HOST=<asf container name>
+#   docker compose -f docker-compose.existing-asf.yml up -d --build
+#
+# Override the network if your ASF project has a different name:
+#   ASF_NETWORK=myasf_default docker compose -f docker-compose.existing-asf.yml up -d
+services:
+  asfbot:
+    build: .
+    image: asf-telegram-bot:latest
+    container_name: asfbot
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - asfnet
+
+networks:
+  asfnet:
+    external: true
+    name: ${ASF_NETWORK:-asf_default}

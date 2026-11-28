@@ -84,12 +84,22 @@ Then send `/start` to your bot.
 ### Using an existing ASF stack
 
 If ASF already runs in another compose project, attach the bot to its network
-instead of starting a second ASF:
+instead of starting a second ASF. The repo ships a ready-made file for this:
+
+```bash
+cp .env.example .env
+$EDITOR .env                 # set ASF_IPC_HOST to the ASF container name, e.g. asf
+docker compose -f docker-compose.existing-asf.yml up -d --build
+```
+
+It contains no `asf` service, so it can never restart or reconfigure your farm:
 
 ```yaml
 services:
   asfbot:
     build: .
+    image: asf-telegram-bot:latest
+    container_name: asfbot
     restart: unless-stopped
     env_file: .env
     networks: [asfnet]
@@ -97,7 +107,7 @@ services:
 networks:
   asfnet:
     external: true
-    name: asf_default   # <project>_default
+    name: ${ASF_NETWORK:-asf_default}   # <compose-project>_default
 ```
 
 The bot needs no published ports.
@@ -209,7 +219,8 @@ is `"Enabled": false`).
 ├── asf_client.py      # ASF IPC client (requests)
 ├── requirements.txt
 ├── Dockerfile
-├── docker-compose.yml
+├── docker-compose.yml              # ASF + bot together
+├── docker-compose.existing-asf.yml # bot only, joins an existing ASF network
 ├── .env.example
 └── README.md
 ```
