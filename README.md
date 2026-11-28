@@ -11,6 +11,8 @@ persistent **idle game list**, and forward any ASF command — from your phone.
 - **No inbound ports** — outbound long-poll to Telegram only.
 - **Tiny**: two Python files, two dependencies, one `Dockerfile`.
 
+Tested against **ASF 7.0.0.10** (`justarchi/archisteamfarm:released`).
+
 ```text
 > /status
 <steam_helper> Bot is farming game: 1218900 (Zup! Z, 2 card drops remaining) ...
@@ -60,7 +62,7 @@ GamesPlayedWhileIdle for steam_helper:
 ## Quickstart (Docker)
 
 ```bash
-git clone https://github.com/<you>/asf-telegram-bot.git
+git clone https://github.com/pamindu-fernando/asf-telegram-bot.git
 cd asf-telegram-bot
 cp .env.example .env
 $EDITOR .env          # token, your user ID, IPC password
