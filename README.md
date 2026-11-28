@@ -121,6 +121,12 @@ set -a; . ./.env; set +a
 python bot.py
 ```
 
+### From zero on a cloud VM
+
+Step-by-step runbook for a fresh Ubuntu VM (Azure, but the same applies
+anywhere): VM + firewall, swap, Docker, ASF config, this bot, cron heartbeat,
+backups and cost control — see [`docs/azure-vm-setup.md`](docs/azure-vm-setup.md).
+
 ---
 
 ## Configuration
@@ -180,6 +186,27 @@ credentials, …) are preserved. ASF restarts the bot to apply it; the bot then
 waits for it to come back and warns you if it does not (usually because the bot
 is `"Enabled": false`).
 
+### Heartbeat without the bot
+
+`scripts/status-push.sh` posts the same `!status` output plus the host's public
+IP to Telegram, so you get a periodic "still alive" message even if you never
+open the chat:
+
+```bash
+mkdir -p ~/asf-status && cp scripts/status-push.sh ~/asf-status/
+cd ~/asf-status
+umask 077 && cat > .env <<'EOF'
+TG_TOKEN=123456:ABC...
+TG_CHAT_ID=7216446521
+ASF_IPC_PASSWORD=same-as-IPCPassword
+EOF
+chmod 600 .env
+
+DRY_RUN=1 ./status-push.sh          # preview, sends nothing
+( crontab -l 2>/dev/null; \
+  echo "0 */6 * * * $HOME/asf-status/status-push.sh >> $HOME/asf-status/cron.log 2>&1" ) | crontab -
+```
+
 ---
 
 ## Security
@@ -221,6 +248,8 @@ is `"Enabled": false`).
 ├── Dockerfile
 ├── docker-compose.yml              # ASF + bot together
 ├── docker-compose.existing-asf.yml # bot only, joins an existing ASF network
+├── scripts/status-push.sh          # cron heartbeat -> Telegram
+├── docs/azure-vm-setup.md          # full VM runbook
 ├── .env.example
 └── README.md
 ```
