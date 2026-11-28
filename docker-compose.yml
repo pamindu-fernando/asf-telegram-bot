@@ -1,0 +1,26 @@
+# Example stack: ASF + this bot on the same Docker network.
+# The bot never publishes a port; it only makes outbound connections.
+services:
+  asf:
+    image: justarchi/archisteamfarm:released
+    container_name: asf
+    restart: unless-stopped
+    ports:
+      # Loopback only: reachable from the host (and your SSH tunnel), never the internet.
+      - "127.0.0.1:1242:1242"
+    volumes:
+      - ./config:/app/config
+
+  asfbot:
+    build: .
+    image: asf-telegram-bot:latest
+    container_name: asfbot
+    restart: unless-stopped
+    depends_on:
+      - asf
+    env_file:
+      - .env
+    environment:
+      # Inside the compose network ASF is reachable by service name.
+      ASF_IPC_HOST: asf
+      ASF_IPC_PORT: "1242"
